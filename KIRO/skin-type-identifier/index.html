@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skin Type Identifier</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #fce4ec, #f8bbd0);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 32px 28px;
+      max-width: 480px;
+      width: 100%;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      color: #c2185b;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: #888;
+      margin-bottom: 24px;
+    }
+
+    /* Steps */
+    .step { display: none; }
+    .step.active { display: block; }
+
+    .step-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #e91e63;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+
+    .step h2 {
+      font-size: 1.2rem;
+      color: #333;
+      margin-bottom: 12px;
+    }
+
+    .step p {
+      font-size: 0.95rem;
+      color: #555;
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    /* Timer */
+    .timer-wrap {
+      text-align: center;
+      margin: 20px 0;
+    }
+
+    #timer-display {
+      font-size: 3rem;
+      font-weight: 700;
+      color: #c2185b;
+      letter-spacing: 2px;
+    }
+
+    .timer-note {
+      font-size: 0.82rem;
+      color: #aaa;
+      margin-top: 6px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-block;
+      padding: 12px 28px;
+      border-radius: 50px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 600;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: #e91e63;
+      color: #fff;
+      width: 100%;
+    }
+
+    .btn-primary:hover { opacity: 0.9; }
+
+    .btn-secondary {
+      background: #fce4ec;
+      color: #c2185b;
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    /* Quiz options */
+    .options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+
+    .option {
+      padding: 14px 16px;
+      border: 2px solid #f8bbd0;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 0.92rem;
+      color: #444;
+      transition: border-color 0.2s, background 0.2s;
+      text-align: left;
+      background: #fff;
+    }
+
+    .option:hover { border-color: #e91e63; background: #fce4ec; }
+    .option.selected { border-color: #e91e63; background: #fce4ec; color: #c2185b; font-weight: 600; }
+
+    /* Progress bar */
+    .progress-bar {
+      height: 6px;
+      background: #f8bbd0;
+      border-radius: 10px;
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: #e91e63;
+      border-radius: 10px;
+      transition: width 0.4s ease;
+    }
+
+    /* Result */
+    .result-icon { font-size: 3.5rem; text-align: center; margin-bottom: 12px; }
+
+    .result-type {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #c2185b;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .result-desc {
+      font-size: 0.92rem;
+      color: #555;
+      line-height: 1.7;
+      margin-bottom: 16px;
+    }
+
+    .tips { background: #fce4ec; border-radius: 12px; padding: 14px 16px; margin-bottom: 20px; }
+    .tips h3 { font-size: 0.9rem; color: #c2185b; margin-bottom: 8px; }
+    .tips ul { padding-left: 18px; }
+    .tips li { font-size: 0.88rem; color: #555; margin-bottom: 4px; line-height: 1.5; }
+
+    .restart-btn {
+      background: #fff;
+      border: 2px solid #e91e63;
+      color: #e91e63;
+      width: 100%;
+      padding: 12px;
+      border-radius: 50px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .restart-btn:hover { background: #fce4ec; }
+  </style>
+</head>
+<body>
+<div class="card">
+
+  <!-- Step 1: Welcome -->
+  <div class="step active" id="step-welcome">
+    <h1>✨ Skin Type Identifier</h1>
+    <p class="subtitle">Find your skin type in 3 easy steps</p>
+    <p>This app uses the <strong>Wash &amp; Wait Test</strong> — a simple, free method you can do at home with no products needed.</p>
+    <br>
+    <p>🕐 Takes about <strong>35 minutes</strong> total (mostly waiting!)</p>
+    <br>
+    <button class="btn btn-primary" onclick="goTo('step-wash')">Let's Start</button>
+  </div>
+
+  <!-- Step 2: Wash -->
+  <div class="step" id="step-wash">
+    <div class="step-label">Step 1 of 3</div>
+    <h2>🧼 Wash Your Face</h2>
+    <p>Use a gentle, plain cleanser or just water. Avoid any moisturizer, toner, or serum after washing.</p>
+    <p>Pat your face dry with a clean towel — don't rub.</p>
+    <button class="btn btn-primary" onclick="startTimer()">I've washed my face — Start Timer</button>
+    <button class="btn btn-secondary" onclick="goTo('step-timer')">Skip timer, I'll wait myself</button>
+  </div>
+
+  <!-- Step 3: Timer -->
+  <div class="step" id="step-timer">
+    <div class="step-label">Step 2 of 3</div>
+    <h2>⏳ Wait 30 Minutes</h2>
+    <p>Don't touch your face. Let your skin return to its natural state.</p>
+    <div class="timer-wrap">
+      <div id="timer-display">30:00</div>
+      <div class="timer-note">minutes remaining</div>
+    </div>
+    <button class="btn btn-primary" id="timer-done-btn" onclick="goTo('step-quiz')" style="display:none">My skin is ready — Take the Quiz</button>
+    <button class="btn btn-secondary" onclick="goTo('step-quiz')">Skip &amp; go to quiz</button>
+  </div>
+
+  <!-- Step 4: Quiz -->
+  <div class="step" id="step-quiz">
+    <div class="step-label">Step 3 of 3</div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    <h2 id="q-text"></h2>
+    <div class="options" id="q-options"></div>
+    <button class="btn btn-primary" id="next-btn" onclick="nextQuestion()" disabled>Next</button>
+  </div>
+
+  <!-- Result -->
+  <div class="step" id="step-result">
+    <div class="result-icon" id="result-icon"></div>
+    <div class="result-type" id="result-type"></div>
+    <p class="result-desc" id="result-desc"></p>
+    <div class="tips" id="result-tips"></div>
+    <button class="restart-btn" onclick="restart()">🔄 Test Again</button>
+  </div>
+
+</div>
+
+<script>
+  // --- Navigation ---
+  function goTo(id) {
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  // --- Timer ---
+  let timerInterval = null;
+
+  function startTimer() {
+    goTo('step-timer');
+    let seconds = 30 * 60;
+    updateDisplay(seconds);
+
+    timerInterval = setInterval(() => {
+      seconds--;
+      updateDisplay(seconds);
+      if (seconds <= 0) {
+        clearInterval(timerInterval);
+        document.getElementById('timer-display').textContent = 'Done!';
+        document.getElementById('timer-done-btn').style.display = 'block';
+      }
+    }, 1000);
+  }
+
+  function updateDisplay(s) {
+    const m = String(Math.floor(s / 60)).padStart(2, '0');
+    const sec = String(s % 60).padStart(2, '0');
+    document.getElementById('timer-display').textContent = `${m}:${sec}`;
+  }
+
+  // --- Quiz ---
+  const questions = [
+    {
+      text: "How does your forehead and nose feel right now?",
+      options: [
+        { label: "Shiny and greasy", scores: { oily: 3 } },
+        { label: "Tight and dry", scores: { dry: 3 } },
+        { label: "Slightly shiny", scores: { combination: 2, oily: 1 } },
+        { label: "Normal, no discomfort", scores: { sensitive: 1 } }
+      ]
+    },
+    {
+      text: "How do your cheeks feel?",
+      options: [
+        { label: "Oily or shiny", scores: { oily: 3 } },
+        { label: "Dry, flaky or tight", scores: { dry: 3, combination: 1 } },
+        { label: "Normal or slightly dry", scores: { combination: 2 } },
+        { label: "Red or irritated", scores: { sensitive: 3 } }
+      ]
+    },
+    {
+      text: "Do you notice any flakiness or rough patches?",
+      options: [
+        { label: "Yes, on cheeks and around nose", scores: { dry: 3 } },
+        { label: "No, skin feels smooth", scores: { oily: 2 } },
+        { label: "Only in some areas", scores: { combination: 2 } },
+        { label: "Skin feels irritated, not flaky", scores: { sensitive: 2 } }
+      ]
+    },
+    {
+      text: "How does your skin react to new products?",
+      options: [
+        { label: "Gets oilier quickly", scores: { oily: 2 } },
+        { label: "Feels even drier or tight", scores: { dry: 2 } },
+        { label: "Mixed — some areas react differently", scores: { combination: 3 } },
+        { label: "Often turns red or stings", scores: { sensitive: 3 } }
+      ]
+    },
+    {
+      text: "Overall, how would you describe your skin right now?",
+      options: [
+        { label: "Shiny all over", scores: { oily: 3 } },
+        { label: "Dull, tight, or rough", scores: { dry: 3 } },
+        { label: "Oily in the middle, dry on sides", scores: { combination: 3 } },
+        { label: "Easily irritated or reactive", scores: { sensitive: 3 } }
+      ]
+    }
+  ];
+
+  let currentQ = 0;
+  let scores = { oily: 0, dry: 0, combination: 0, sensitive: 0 };
+  let selectedOption = null;
+
+  function loadQuestion() {
+    const q = questions[currentQ];
+    document.getElementById('q-text').textContent = q.text;
+    document.getElementById('progress-fill').style.width = `${(currentQ / questions.length) * 100}%`;
+
+    const container = document.getElementById('q-options');
+    container.innerHTML = '';
+    selectedOption = null;
+    document.getElementById('next-btn').disabled = true;
+
+    q.options.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'option';
+      btn.textContent = opt.label;
+      btn.onclick = () => selectOption(btn, i);
+      container.appendChild(btn);
+    });
+  }
+
+  function selectOption(btn, index) {
+    document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedOption = index;
+    document.getElementById('next-btn').disabled = false;
+  }
+
+  function nextQuestion() {
+    if (selectedOption === null) return;
+
+    const opt = questions[currentQ].options[selectedOption];
+    for (const [type, val] of Object.entries(opt.scores)) {
+      scores[type] += val;
+    }
+
+    currentQ++;
+    if (currentQ < questions.length) {
+      loadQuestion();
+    } else {
+      showResult();
+    }
+  }
+
+  // --- Result ---
+  const results = {
+    oily: {
+      icon: '💧',
+      label: 'Oily Skin',
+      desc: 'Your skin produces excess sebum, giving it a shiny appearance — especially on the forehead, nose, and chin. You may be prone to enlarged pores and breakouts.',
+      tips: ['Use a gentle foaming or gel cleanser', 'Choose oil-free, non-comedogenic moisturizers', 'Use blotting papers during the day', 'Avoid heavy creams or oils', 'Try a clay mask 1–2x per week']
+    },
+    dry: {
+      icon: '🌵',
+      label: 'Dry Skin',
+      desc: 'Your skin lacks moisture and natural oils, which can cause tightness, flakiness, and a dull appearance. It may feel rough or uncomfortable after cleansing.',
+      tips: ['Use a creamy, hydrating cleanser', 'Apply a rich moisturizer right after washing', 'Look for ingredients like hyaluronic acid and ceramides', 'Avoid hot water when washing your face', 'Use a humidifier in dry environments']
+    },
+    combination: {
+      icon: '☯️',
+      label: 'Combination Skin',
+      desc: 'Your T-zone (forehead, nose, chin) tends to be oily while your cheeks may feel normal or dry. This is the most common skin type.',
+      tips: ['Use a balanced, gentle cleanser', 'Apply lighter moisturizer on the T-zone', 'Use richer cream on dry cheek areas', 'Spot-treat oily areas with clay masks', 'Avoid over-stripping with harsh products']
+    },
+    sensitive: {
+      icon: '🌸',
+      label: 'Sensitive Skin',
+      desc: 'Your skin reacts easily to products, weather, or stress — showing redness, stinging, or irritation. It needs gentle, minimal-ingredient care.',
+      tips: ['Choose fragrance-free, hypoallergenic products', 'Patch test new products before full use', 'Avoid alcohol-based toners', 'Use soothing ingredients like aloe vera or centella', 'Keep your routine simple — fewer products is better']
+    }
+  };
+
+  function showResult() {
+    const winner = Object.entries(scores).sort((a, b) => b[1] - a[1])[0][0];
+    const r = results[winner];
+
+    document.getElementById('result-icon').textContent = r.icon;
+    document.getElementById('result-type').textContent = r.label;
+    document.getElementById('result-desc').textContent = r.desc;
+
+    const tipsEl = document.getElementById('result-tips');
+    tipsEl.innerHTML = `<h3>💡 Care Tips for You</h3><ul>${r.tips.map(t => `<li>${t}</li>`).join('')}</ul>`;
+
+    document.getElementById('progress-fill').style.width = '100%';
+    goTo('step-result');
+  }
+
+  function restart() {
+    currentQ = 0;
+    scores = { oily: 0, dry: 0, combination: 0, sensitive: 0 };
+    selectedOption = null;
+    if (timerInterval) clearInterval(timerInterval);
+    document.getElementById('timer-display').textContent = '30:00';
+    document.getElementById('timer-done-btn').style.display = 'none';
+    goTo('step-welcome');
+  }
+
+  // Init quiz on load
+  document.addEventListener('DOMContentLoaded', loadQuestion);
+</script>
+</body>
+</html>
